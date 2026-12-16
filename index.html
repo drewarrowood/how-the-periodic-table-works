@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the Periodic Table Works</title>
+  <meta name="description" content="An interactive guide for grades 6 to 8: why the periodic table has its shape, how electrons fill orbitals, and why the trends run the way they do.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%230f5c56' width='16' height='16' rx='2'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-size='9' fill='white' font-family='sans-serif'%3EH%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pt-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div>
+        <h1>How the Periodic Table Works</h1>
+        <p class="tag">A guide for grades 6 to 8</p>
+      </div>
+      <button type="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
+    </div>
+    <nav class="wrap nav" aria-label="Sections">
+      <a href="#table">The table</a>
+      <a href="#builder">Build an atom</a>
+      <a href="#trends">Trends</a>
+      <a href="#families">Families</a>
+      <a href="#history">History</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#about">About the guide</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="wrap" aria-labelledby="intro-heading">
+      <h2 id="intro-heading" class="sr-only">Start here</h2>
+      <p class="lede">The periodic table is a map of every element. An element is a pure material made of only one kind of atom. An atom is a tiny piece of that material. This guide is about why the map has this shape, not only how to look up a symbol.</p>
+      <p>Every atom has a center called the nucleus. Protons are positive particles in the nucleus. All atoms of an element have the same number of protons. That count is the atomic number, Z. Hydrogen is 1. Oganesson is 118.</p>
+      <p>Electrons are the negative particles in an atom. They are arranged in shells. A shell is an energy level that holds a set number of electrons. The outer electrons are called valence electrons. A valence electron is an outer electron that takes part when atoms react. Atoms with the same number of valence electrons usually react in similar ways, so the table puts them in the same column.</p>
+      <p>An orbital is the region in a shell where an electron is likely to be. Orbitals have names like 1s, 2p, and 3d. You will fill them yourself in <a href="#builder">Build an atom</a>.</p>
+      <div class="words">
+        <h3>Words we use</h3>
+        <ul>
+          <li><strong>Group:</strong> a column. Members of a group often share chemistry.</li>
+          <li><strong>Period:</strong> a row. A period ends when a shell pattern is full.</li>
+          <li><strong>Block:</strong> the region where one kind of orbital (s, p, d, or f) is filling.</li>
+          <li><strong>Atomic weight:</strong> how heavy an atom is compared with other atoms. Carbon is about 12. Hydrogen is about 1.</li>
+          <li><strong>pm (picometer):</strong> a unit of length. One billion picometers make one millimeter.</li>
+          <li><strong>g/cm³:</strong> grams per cubic centimeter. It measures how heavy a material is for its size.</li>
+          <li><strong>kJ/mol:</strong> the unit for ionization energy, the energy needed to remove an electron. A bigger number means the electron is held tighter.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap" id="table" aria-labelledby="table-heading">
+      <h2 id="table-heading">The table</h2>
+      <p>There are 118 elements. Rows are periods. Columns are groups. Tap or click any element. On a keyboard, tab to the table and use the arrow keys.</p>
+      <p id="data-error" class="data-error" hidden></p>
+
+      <div class="toolbar" role="group" aria-label="Color the table">
+        <span class="tool-label">Color</span>
+        <button type="button" data-set-mode="category">Categories</button>
+        <button type="button" data-set-mode="block">Blocks</button>
+        <button type="button" data-set-mode="radius">Atom size</button>
+        <button type="button" data-set-mode="en">Electronegativity</button>
+        <button type="button" data-set-mode="ie">Ionization energy</button>
+        <button type="button" data-set-mode="melt">Melting point</button>
+        <button type="button" data-set-mode="density">Density</button>
+      </div>
+      <div class="chips" role="group" aria-label="Highlight a family">
+        <span class="tool-label">Family</span>
+        <button type="button" data-set-family="">All elements</button>
+        <button type="button" data-set-family="alkali">Alkali metals</button>
+        <button type="button" data-set-family="alkaline">Alkaline earth metals</button>
+        <button type="button" data-set-family="halogen">Halogens</button>
+        <button type="button" data-set-family="noble">Noble gases</button>
+        <button type="button" data-set-family="transition">Transition metals</button>
+        <button type="button" data-set-family="lanthanide">Lanthanides</button>
+        <button type="button" data-set-family="actinide">Actinides</button>
+      </div>
+      <p id="mode-blurb" class="blurb"></p>
+      <p id="family-blurb" class="blurb" hidden></p>
+      <div id="legend" class="legend"></div>
+      <p class="table-note"><span class="swipe-hint">Swipe sideways to see every column. </span>Stars in column 3 mark where the bottom rows fit. One star is the lanthanides. Two stars are the actinides.</p>
+
+      <div class="table-layout">
+        <div id="table-scroll" class="table-scroll" tabindex="0" aria-label="Periodic table, scroll sideways for more columns">
+          <div id="ptable" class="ptable"></div>
+        </div>
+        <aside id="detail" aria-labelledby="detail-heading">
+          <div class="detail-nav">
+            <button type="button" id="prev-el">Previous</button>
+            <button type="button" id="next-el">Next</button>
+          </div>
+          <h3 id="detail-heading" class="sr-only">Element details</h3>
+          <div id="detail-body"></div>
+        </aside>
+      </div>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <section class="wrap" id="builder" aria-labelledby="builder-heading">
+      <h2 id="builder-heading">Build an atom</h2>
+      <p>Move the slider from hydrogen (1) to krypton (36). Electrons fill orbitals in a set order. Chemists call it the Aufbau order, or the Madelung order. Aufbau means “building up.”</p>
+      <p>The rule uses the shell number <em>n</em> and a type number <em>l</em>. An s orbital has l = 0, p has l = 1, d has l = 2, and f has l = 3. Orbitals with a smaller n + l fill first. If n + l is a tie, the smaller n fills first. That is why 4s (4 + 0 = 4) fills before 3d (3 + 2 = 5).</p>
+
+      <div class="card">
+        <label for="z-slider">Atomic number, from 1 to 36</label>
+        <div class="builder-controls">
+          <button type="button" id="z-dec" aria-label="Decrease atomic number">−</button>
+          <input id="z-slider" type="range" min="1" max="36" value="1" aria-describedby="builder-readout">
+          <output id="z-out" for="z-slider">1</output>
+          <button type="button" id="z-inc" aria-label="Increase atomic number">+</button>
+        </div>
+        <p id="builder-readout"></p>
+        <div class="builder-grid">
+          <div>
+            <h3>Bohr picture</h3>
+            <p>This sketch is called a Bohr model. Rings are shells. Dots are electrons. Real electrons do not orbit like planets. The picture is a map of the count in each shell, using the simple filling rule.</p>
+            <div id="bohr" class="bohr-wrap"></div>
+            <ul id="shell-list" class="shell-list"></ul>
+          </div>
+          <div>
+            <h3>Orbital boxes</h3>
+            <p>Each box is one orbital and holds at most 2 electrons. Arrows pointing opposite ways are a pair. In a set of equal orbitals, electrons spread into empty boxes before they pair up. Chemists call that Hund’s rule.</p>
+            <div id="boxes"></div>
+          </div>
+        </div>
+        <p id="builder-lesson"></p>
+        <p id="builder-measured" class="note" hidden></p>
+        <button type="button" class="text-button" id="show-on-table">Show this element on the table</button>
+      </div>
+
+      <h3>Why each row ends where it does</h3>
+      <p>A row ends when the orbitals for that period are full. The next electron has to start the next period.</p>
+      <div class="rowbars" aria-hidden="true">
+        <div class="rowbar"><span>Period 1</span><span class="track"><span class="fill" style="--n:2"></span></span><span>2</span></div>
+        <div class="rowbar"><span>Period 2</span><span class="track"><span class="fill" style="--n:8"></span></span><span>8</span></div>
+        <div class="rowbar"><span>Period 3</span><span class="track"><span class="fill" style="--n:8"></span></span><span>8</span></div>
+        <div class="rowbar"><span>Period 4</span><span class="track"><span class="fill" style="--n:18"></span></span><span>18</span></div>
+        <div class="rowbar"><span>Period 5</span><span class="track"><span class="fill" style="--n:18"></span></span><span>18</span></div>
+        <div class="rowbar"><span>Period 6</span><span class="track"><span class="fill" style="--n:32"></span></span><span>32</span></div>
+        <div class="rowbar"><span>Period 7</span><span class="track"><span class="fill" style="--n:32"></span></span><span>32</span></div>
+      </div>
+      <table class="period-table">
+        <caption>How many elements each period holds, and which orbitals fill</caption>
+        <thead>
+          <tr><th>Period</th><th>From</th><th>Orbitals that fill</th><th>How many</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>H to He</td><td>1s</td><td>2</td></tr>
+          <tr><td>2</td><td>Li to Ne</td><td>2s, 2p</td><td>8</td></tr>
+          <tr><td>3</td><td>Na to Ar</td><td>3s, 3p</td><td>8</td></tr>
+          <tr><td>4</td><td>K to Kr</td><td>4s, 3d, 4p</td><td>18</td></tr>
+          <tr><td>5</td><td>Rb to Xe</td><td>5s, 4d, 5p</td><td>18</td></tr>
+          <tr><td>6</td><td>Cs to Rn</td><td>6s, 4f, 5d, 6p</td><td>32</td></tr>
+          <tr><td>7</td><td>Fr to Og</td><td>7s, 5f, 6d, 7p</td><td>32</td></tr>
+        </tbody>
+      </table>
+      <p>An s orbital holds 2 electrons. A p set holds 6. A d set holds 10. An f set holds 14. Add them up: 2 + 6 = 8. Then 2 + 10 + 6 = 18. Then 2 + 14 + 10 + 6 = 32.</p>
+      <p>Period 3 is only 8 elements long, not 18. The 3d orbitals wait. They fill in period 4, after 4s. That is the n + l rule at work. Period 1 has a gap in the drawing because helium sits on the far right with the noble gases, and the p, d, and f blocks have not started yet.</p>
+      <p>The main part of the table is 18 columns wide: 2 for s, 10 for d, and 6 for p. Periods 6 and 7 also fill f orbitals, so those rows really hold 32 elements. Drawn in place, the table would be 32 columns wide. The two bottom rows hold that extra stretch.</p>
+      <p>Each bottom row on this table has 15 boxes, not 14. The extra box is there because lanthanum stays with the lanthanides and actinium stays with the actinides, instead of sitting up in column 3. The star is the slot where that whole bottom row fits. An f set still holds 14 electrons. Scientists still discuss which one element of each bottom row “belongs” up in the main table. This guide keeps each family together.</p>
+
+      <article class="card" data-trend="block" id="block-card">
+        <h3>Why the table has s, p, d, and f blocks</h3>
+        <p>The block tells you which kind of orbital is filling as you move across that region.</p>
+        <ul>
+          <li>The <strong>s block</strong> is groups 1 and 2, on the left. Helium is an s-block element too, even though it sits on the far right. Its shell is full, so it behaves as a noble gas.</li>
+          <li>The <strong>p block</strong> is groups 13 to 18, except helium. A p set holds 6 electrons, so this block is 6 columns wide.</li>
+          <li>The <strong>d block</strong> is groups 3 to 12, the transition metals. A d set holds 10 electrons, so this block is 10 columns wide.</li>
+          <li>The <strong>f block</strong> is the two bottom rows. An f set holds 14 electrons.</li>
+        </ul>
+        <label class="switch">
+          <input type="checkbox" id="block-toggle">
+          <span>Color the table by block</span>
+        </label>
+      </article>
+    </section>
+
+    <section class="wrap" id="trends" aria-labelledby="trends-heading">
+      <h2 id="trends-heading">Periodic trends</h2>
+      <p>A trend is a pattern you can follow with your finger. These patterns come from the same two ideas. <strong>Shielding</strong> means inner electrons block some of the nucleus’s pull on the outer electrons. <strong>Effective nuclear charge</strong> is the pull that is left. Across a row, protons increase and shielding stays about the same, so the pull on the outer electrons gets stronger. Down a column, a new shell is added, so the outer electrons are farther away and more shielded.</p>
+
+      <article class="card" data-trend="radius">
+        <h3>Atom size</h3>
+        <p>The color map uses the <strong>calculated atomic radius</strong>, in picometers. It is one method, so elements can be compared. Empirical radius (estimated from real samples) is listed on the element card when we have it. It is not always measured the same way, so it is not the color.</p>
+        <p>Across a row, atoms generally get smaller. The nucleus has more protons, so the effective nuclear charge rises. The new electrons are in the same shells, not a new outer layer.</p>
+        <p>Down a column, atoms get bigger. Each step down adds a shell. Francium has no calculated radius in this data set, so its box is striped.</p>
+        <button type="button" data-set-mode="radius" data-scroll="table">Show atom size on the table</button>
+      </article>
+
+      <article class="card" data-trend="en">
+        <h3>Electronegativity</h3>
+        <p>Electronegativity tells how hard an atom pulls on electrons in a bond. This map uses the Pauling scale. Fluorine is the highest, at 3.98. Cesium and francium are among the lowest.</p>
+        <p>The number generally rises as you move right, and it rises as you move up a column. The same reasons apply: a stronger effective nuclear charge, and outer electrons closer to the nucleus.</p>
+        <p>Helium, neon, and argon have no Pauling value here. Their outer shells are already full, so they do not form ordinary bonds. Krypton, xenon, and radon have numbers because those heavier noble gases can be pushed into a few compounds.</p>
+        <button type="button" data-set-mode="en" data-scroll="table">Show electronegativity on the table</button>
+      </article>
+
+      <article class="card" data-trend="ie">
+        <h3>First ionization energy</h3>
+        <p>First ionization energy is the energy needed to remove the outermost electron. A bigger number means that electron is held tighter.</p>
+        <p>It generally rises across a row and falls down a column, for the same reason atom size changes. Helium is the highest. Its two electrons are very close to the nucleus, and the shell is full.</p>
+        <p>There are small dips. Boron is a little easier than beryllium, and oxygen is a little easier than nitrogen. A brand-new p orbital, or a pair of electrons crowded into one orbital, is slightly easier to empty.</p>
+        <button type="button" data-set-mode="ie" data-scroll="table">Show ionization energy on the table</button>
+      </article>
+
+      <article class="card" data-trend="melt">
+        <h3>Melting point</h3>
+        <p>Melting point is the temperature where a solid becomes a liquid. This map is not a smooth ramp. Melting depends on how the atoms stick together, not only on size. Carbon’s network is extremely hard to pull apart. Noble gases barely stick, so they melt only when they are very cold.</p>
+        <p>Water freezes at 0 °C, which is 273 K. K means kelvin, a temperature scale that starts at absolute zero. Helium is striped: it does not freeze at normal air pressure. Some temperatures for the heaviest elements are predictions.</p>
+        <button type="button" data-set-mode="melt" data-scroll="table">Show melting point on the table</button>
+      </article>
+
+      <article class="card" data-trend="density">
+        <h3>Density</h3>
+        <p>Density is how much mass is packed into a volume, in g/cm³. Gases sit at the low end because their atoms are far apart, so the number is tiny. The densest everyday metals, osmium and iridium, are near the bottom of the transition metals. Heavier nuclei and tighter packing both matter. Some superheavy densities are predictions, not measurements.</p>
+        <button type="button" data-set-mode="density" data-scroll="table">Show density on the table</button>
+      </article>
+    </section>
+
+    <section class="wrap" id="families" aria-labelledby="families-heading">
+      <h2 id="families-heading">Groups and families</h2>
+      <p>A family is a column, or a row that was pulled out of a long period. The shared pattern is the valence electrons. Those outer electrons do the reacting, so the family shares chemistry.</p>
+
+      <article class="card" data-family-card="alkali">
+        <h3>Alkali metals</h3>
+        <p>Lithium, sodium, potassium, rubidium, cesium, and francium are group 1. Each has 1 valence electron. They give that electron away easily, so they are soft, very reactive metals. They react with water. Francium is radioactive and rare. The pattern still fits.</p>
+        <p>Hydrogen sits in group 1 because it also has 1 electron. It is not an alkali metal. It is a nonmetal gas, so it is not highlighted with this family.</p>
+        <button type="button" data-set-family="alkali" data-scroll="table">Highlight alkali metals on the table</button>
+      </article>
+
+      <article class="card" data-family-card="alkaline">
+        <h3>Alkaline earth metals</h3>
+        <p>Group 2 has 2 valence electrons. These are reactive metals, but calmer than the alkali metals, because removing two electrons is harder than removing one. Beryllium is the least reactive of the family. Radium is radioactive.</p>
+        <button type="button" data-set-family="alkaline" data-scroll="table">Highlight alkaline earth metals on the table</button>
+      </article>
+
+      <article class="card" data-family-card="halogen">
+        <h3>Halogens</h3>
+        <p>Group 17 has 7 valence electrons. A full shell for these atoms holds 8, so they are one electron short. They grab an electron readily, especially from metals. Sodium chloride, table salt, is a metal and a halogen joined that way. Fluorine is the most reactive. Astatine is rare and radioactive. Tennessine has been made only a few atoms at a time. They still sit in this column.</p>
+        <button type="button" data-set-family="halogen" data-scroll="table">Highlight halogens on the table</button>
+      </article>
+
+      <article class="card" data-family-card="noble">
+        <h3>Noble gases</h3>
+        <p>Group 18 has a full outer shell: 2 electrons for helium, 8 for the others. A full shell is stable, so these elements rarely react. That is why they were once called inert. Heavier ones, such as xenon, can be forced into a few compounds. Oganesson is predicted to belong here. Only a few atoms have been made.</p>
+        <button type="button" data-set-family="noble" data-scroll="table">Highlight noble gases on the table</button>
+      </article>
+
+      <article class="card" data-family-card="transition">
+        <h3>Transition metals</h3>
+        <p>This is the d block, groups 3 to 12. These elements are metals. Many can be shaped, and many make colored compounds. Their d orbitals are filling. They do not all share one valence number, so neighbors can be quite different. Iron and copper are both transition metals, and their chemistry is not the same. The “same column, same chemistry” rule is weaker here than it is for the halogens.</p>
+        <button type="button" data-set-family="transition" data-scroll="table">Highlight transition metals on the table</button>
+      </article>
+
+      <article class="card" data-family-card="lanthanide">
+        <h3>Lanthanides</h3>
+        <p>This is the first bottom row. Most of these atoms are filling 4f orbitals. Those f electrons sit inward, tucked under the outer shell, so the elements behave a lot like one another. They are sometimes called the rare earths, together with scandium and yttrium.</p>
+        <button type="button" data-set-family="lanthanide" data-scroll="table">Highlight lanthanides on the table</button>
+      </article>
+
+      <article class="card" data-family-card="actinide">
+        <h3>Actinides</h3>
+        <p>This is the second bottom row. These elements are radioactive. Their 5f orbitals are filling. Uranium and plutonium are the best known. The heaviest ones have been made only in labs.</p>
+        <button type="button" data-set-family="actinide" data-scroll="table">Highlight actinides on the table</button>
+      </article>
+    </section>
+
+    <section class="wrap" id="history" aria-labelledby="history-heading">
+      <h2 id="history-heading">A short history</h2>
+      <div class="timeline">
+        <article class="card">
+          <h3>Before 1869</h3>
+          <p>Chemists knew many elements, but the list was not yet a map. One way to line them up was atomic weight, how heavy the atoms are. Similar chemistry still seemed to jump around the list.</p>
+        </article>
+        <article class="card">
+          <h3>1869: Mendeleev’s gaps</h3>
+          <p>In 1869 Dmitri Mendeleev, in Russia, published a table of the 63 elements known then. He ordered them mostly by atomic weight and put similar chemistry in the same column. Where the pattern needed an element nobody had found, he left a gap.</p>
+          <p>In 1871 he described those missing elements more fully and predicted their properties. He used the Sanskrit word eka, meaning one, for the element one place below a known one. Eka-aluminium was the gap under aluminum. <button type="button" class="el-link" data-show-z="31">Gallium</button>, found in 1875, matched it. Eka-silicon matched <button type="button" class="el-link" data-show-z="32">germanium</button>, found by Clemens Winkler in 1886. Eka-boron matched <button type="button" class="el-link" data-show-z="21">scandium</button>, found in 1879.</p>
+          <p>Atomic weight was not a perfect ruler. Tellurium is heavier than iodine, but iodine behaves like the other halogens, so it has to sit after tellurium. Argon is heavier than potassium. Cobalt is heavier than nickel. Mendeleev trusted the chemistry and bent the weight order in those places.</p>
+          <p>Other chemists, including Julius Lothar Meyer, saw a repeating pattern around the same time. Mendeleev’s table is the one people remember, because the gaps and the predictions held up.</p>
+        </article>
+        <article class="card">
+          <h3>1913: Moseley and atomic number</h3>
+          <p>In 1913 Henry Moseley measured X-rays given off by elements. The pattern lined up with a whole number for each element. That number is what we now call the atomic number: the number of protons.</p>
+          <p>Ordering by atomic number, not atomic weight, put argon before potassium, cobalt before nickel, and tellurium before iodine. Their weights go the other way. Their proton counts match the table we use now.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap" id="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">A short quiz</h2>
+      <p>Five questions. They use the ideas on this page: electronegativity, atom size, valence electrons, and Mendeleev’s gaps.</p>
+      <div id="quiz-root" class="card"></div>
+    </section>
+
+    <section class="wrap" id="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About the guide</h2>
+      <p>This guide is for middle school students in North Carolina. The periodic table is a world story. Here is a scientist born in this state, and a straight line from his work back to a few boxes on the table.</p>
+      <h3>Meet a Scientist from North Carolina: Kary Mullis (1944-2019)</h3>
+      <figure class="portrait-figure">
+        <img src="img/kary-mullis.jpg" width="400" height="503" alt="Kary Mullis, smiling, speaking at a TED conference">
+        <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Kary_Mullis_at_TED_(cropped).jpg">Erik Charlton, "Kary Mullis at TED"</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, via Wikimedia Commons</figcaption>
+      </figure>
+      <p>Kary Banks Mullis was born on December 28, 1944, in Lenoir, North Carolina, in the foothills of the Blue Ridge Mountains. He grew up in Columbia, South Carolina, where he loved doing chemistry experiments. He studied chemistry at Georgia Tech and earned a PhD in biochemistry from the University of California, Berkeley, in 1973.</p>
+      <p>In 1983, while working at a California company called Cetus, he got an idea on a late-night drive: a way to copy one tiny piece of DNA over and over. You heat the DNA to pull its two strands apart, cool it so short starter pieces called primers can stick, and let an enzyme build new copies. Every round doubles the number of copies. After 30 rounds, one copy becomes about a billion. This method is called the polymerase chain reaction, or PCR.</p>
+      <p>Mullis did not do it alone. Scientists had described some of the chemistry back in 1971, and his coworkers at Cetus, including Randall Saiki, Stephen Scharf, Fred Faloona, Henry Erlich and Norman Arnheim, did a lot of the work to make PCR reliable. Today PCR is used to diagnose diseases, solve crimes and study ancient DNA. In 1993 Mullis shared the Nobel Prize in Chemistry for inventing it.</p>
+      <p>Mullis was also known for strong and unusual opinions. On some topics, like the cause of AIDS and climate change, he rejected the evidence, and scientists have shown that he was wrong. His story is a good reminder: making one great discovery does not make a person right about everything. In science, the evidence decides.</p>
+      <p>Periodic table connection: DNA is built from just five elements: carbon (<button type="button" class="el-link" data-show-z="6" aria-label="Show carbon on the table">C</button>), hydrogen (<button type="button" class="el-link" data-show-z="1" aria-label="Show hydrogen on the table">H</button>), oxygen (<button type="button" class="el-link" data-show-z="8" aria-label="Show oxygen on the table">O</button>), nitrogen (<button type="button" class="el-link" data-show-z="7" aria-label="Show nitrogen on the table">N</button>) and phosphorus (<button type="button" class="el-link" data-show-z="15" aria-label="Show phosphorus on the table">P</button>). The enzyme that makes PCR work also needs magnesium (<button type="button" class="el-link" data-show-z="12" aria-label="Show magnesium on the table">Mg</button>) to do its job.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Element properties are adapted from <a href="https://github.com/Bowserinator/Periodic-Table-JSON">Periodic-Table-JSON</a> by Bowserinator, compiled from Wikipedia and licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The adapted data file and the writing in this guide are shared under the same license. Discovery years are the usual date of first clear report. Elements known before modern chemistry are marked “Ancient times.”</p>
+      <p>Photo: <a href="https://commons.wikimedia.org/wiki/File:Kary_Mullis_at_TED_(cropped).jpg">Erik Charlton, "Kary Mullis at TED"</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, via Wikimedia Commons.</p>
+      <p>Live guide: <a href="https://drewarrowood.github.io/how-the-periodic-table-works/">drewarrowood.github.io/how-the-periodic-table-works</a></p>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="wrap">This page needs JavaScript for the interactive table. The explanations above are still in the page.</p>
+  </noscript>
+
+  <script src="js/elements.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
